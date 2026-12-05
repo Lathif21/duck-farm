@@ -4,11 +4,18 @@
 	import Field from '#lib/components/Field.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import MoneyInput from '#lib/components/MoneyInput.svelte';
+	import ReceiptField from '#lib/components/ReceiptField.svelte';
 	import { useForm } from '#lib/form.svelte.js';
 	import { formatDots } from '#lib/money.js';
 
-	// Edit form for the initial capital row (R-C3): date, amount and note. No delete.
-	type Entry = { id: string; date: string; description: string; total: number };
+	// Edit form for the initial capital row (R-C3): date, amount, note and receipt. No delete.
+	type Entry = {
+		id: string;
+		date: string;
+		description: string;
+		total: number;
+		hasReceipt: boolean;
+	};
 	type Props = { entry: Entry; onDone: () => void };
 	let { entry, onDone }: Props = $props();
 
@@ -24,6 +31,7 @@
 <form
 	method="POST"
 	action="?/updateCapital"
+	enctype="multipart/form-data"
 	use:enhance={f.enhance}
 	class="space-y-4 card border-t-8 border-success p-4 md:p-6"
 >
@@ -56,6 +64,7 @@
 		bind:value={description}
 		error={f.error('description')}
 	/>
+	<ReceiptField id="capital-receipt" receiptEntryId={entry.hasReceipt ? entry.id : null} />
 
 	<div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
 		<button type="button" class="btn-secondary" onclick={onDone}>Batal</button>

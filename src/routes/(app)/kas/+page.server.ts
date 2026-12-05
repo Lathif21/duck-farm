@@ -74,12 +74,14 @@ export const actions: Actions = {
 		);
 	},
 
-	// R-C3: the initial capital row; edit only, never deleted.
+	// R-C3: the initial capital row (with optional receipt); edit only, never deleted.
 	updateCapital: async ({ request }) => {
 		const form = await request.formData();
 		const parsed = parseForm(capitalSchema, form);
 		if (parsed.failure) return parsed.failure;
-		return runMutation(form, () => updateInitialCapital(String(form.get('id')), parsed.data));
+		return runMutation(form, () =>
+			updateInitialCapital(String(form.get('id')), parsed.data, readReceiptChange(form))
+		);
 	},
 
 	delete: async ({ request }) => {

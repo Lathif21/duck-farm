@@ -311,17 +311,33 @@ export async function deleteManualEntry(id: string): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------
-// Initial capital (R-C3): date, amount and note can be edited; it can never be deleted.
+// Initial capital (R-C3): date, amount, note and receipt can be edited; it can never be deleted.
 
 export type CapitalInput = { date: string; description: string; total: number };
 
-export async function updateInitialCapital(id: string, input: CapitalInput): Promise<void> {
+export async function updateInitialCapital(
+	id: string,
+	input: CapitalInput,
+	receipt: ReceiptChange
+): Promise<void> {
 	if (input.total > MAX_INT) throw new UserError('Jumlah terlalu besar.');
-	const { count } = await db.cashEntry.updateMany({
-		where: { id, source: 'INITIAL_CAPITAL' },
-		data: { date: fromDateOnly(input.date), description: input.description, total: input.total }
+	await withReceipt(receipt, async (stored) => {
+		const existing = await db.$transaction(async (tx) => {
+			const entry = await tx.cashEntry.findFirst({ where: { id, source: 'INITIAL_CAPITAL' } });
+			if (!entry) throw new UserError('Catatan ini sudah tidak ada. Muat ulang halaman.');
+			await tx.cashEntry.update({
+				where: { id },
+				data: {
+					date: fromDateOnly(input.date),
+					description: input.description,
+					total: input.total,
+					...stored
+				}
+			});
+			return entry;
+		});
+		return { result: undefined, oldPathname: stored ? existing.receiptPathname : null };
 	});
-	if (count === 0) throw new UserError('Catatan ini sudah tidak ada. Muat ulang halaman.');
 }
 
 export async function getReceiptPathname(entryId: string): Promise<string | null> {

@@ -168,11 +168,15 @@ describe.skipIf(!run)('money flow against Postgres', () => {
 
 	it('initial capital: date, amount and note can be edited; it can never be deleted (R-C3)', async () => {
 		const capital = await db.cashEntry.findFirstOrThrow({ where: { source: 'INITIAL_CAPITAL' } });
-		await updateInitialCapital(capital.id, {
-			date: '2026-10-15',
-			description: 'Modal dari Tante',
-			total: 75_000_000
-		});
+		await updateInitialCapital(
+			capital.id,
+			{
+				date: '2026-10-15',
+				description: 'Modal dari Tante',
+				total: 75_000_000
+			},
+			undefined
+		);
 		const updated = await db.cashEntry.findUniqueOrThrow({ where: { id: capital.id } });
 		expect(updated.date.toISOString().slice(0, 10)).toBe('2026-10-15');
 		expect(updated.description).toBe('Modal dari Tante');
@@ -187,7 +191,7 @@ describe.skipIf(!run)('money flow against Postgres', () => {
 	it('the initial capital editor cannot change any other row (R-C3)', async () => {
 		const id = await createManualEntry('IN', entry('Tambahan modal', 1_000_000), undefined);
 		await expect(
-			updateInitialCapital(id, { date: '2026-11-07', description: 'x', total: 5 })
+			updateInitialCapital(id, { date: '2026-11-07', description: 'x', total: 5 }, undefined)
 		).rejects.toBeInstanceOf(UserError);
 		expect((await db.cashEntry.findUniqueOrThrow({ where: { id } })).total).toBe(1_000_000);
 	});
