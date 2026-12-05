@@ -65,7 +65,7 @@ Scenario: Rumah Makan Berkah buys 40 ekor, 38 Kg, Rp 45.000/Kg.
 Scenario: pay electricity token Rp 500.000; receive Rp 10.000.000 extra capital from family.
 
 1. Menu 1 → "Uang Keluar" or "Uang Masuk".
-2. Tanggal (default today, past dates allowed), Kelompok Keperluan (UC11), Nama Barang/Catatan, Jumlah, Harga → Total auto. Expense only: optional receipt (UC09).
+2. Tanggal (default today, past dates allowed), Kelompok Keperluan (UC11), Nama Barang/Catatan, Jumlah, Harga → Total auto. Optional receipt on both income and expense (UC09).
 3. "Simpan Pengeluaran Uang" / "Simpan Pemasukan Uang".
 
 - **Post:** balance updates immediately; row appears at top of history.
@@ -87,8 +87,8 @@ Scenario: pay electricity token Rp 500.000; receive Rp 10.000.000 extra capital 
 
 ## UC09 — Attach a receipt (nota) _(Phase 1)_
 
-- Every expense form (manual expense, shopping purchase, duck purchase) has an optional "Foto / File Nota" field.
-- Photo from camera or gallery, or a PDF. Rules: JPG/PNG/WebP/PDF, photos compressed in the browser, max 4 MB, one receipt per entry (`08`).
+- Every money form has an optional "Foto / File Nota" field: manual income and expense, shopping purchase, duck purchase and duck sale.
+- Photo from camera ("Ambil Foto") or gallery/files ("Pilih Foto / File"), or a PDF. Rules: JPG/PNG/WebP/PDF, photos compressed in the browser, max 4 MB, one receipt per entry (`08`).
 - The row shows a receipt icon; tapping opens the file. Receipt can be replaced or removed when editing.
 
 ## UC10 — Download PDF report _(Phase 1)_

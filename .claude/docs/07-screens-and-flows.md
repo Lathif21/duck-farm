@@ -32,7 +32,7 @@ Fields "Nama Pengguna", "Kata Sandi"; button "Masuk". Error: "Nama pengguna atau
    - "Kelompok Keperluan" (combobox, list for the chosen direction; UC11)
    - "Nama Barang / Catatan"
    - "Jumlah" + "Harga (Rp)" → read-only "Total (Rp)" updates live
-   - Expense only: "Foto / File Nota (opsional)"
+   - "Foto / File Nota (opsional)" (income and expense): buttons "Ambil Foto" (camera) and "Pilih Foto / File"
    - Submit: "Simpan Pemasukan Uang" / "Simpan Pengeluaran Uang"; "Batal"
 3. **"Unduh Laporan PDF"** button (secondary) → dialog with date range + "Unduh".
 4. **History table** (`DataTable`):
@@ -65,7 +65,7 @@ Item header (number, name, section, unit, explanation) + purchase history `DataT
 2. **Form in 3 steps** (one screen, numbered sections):
    - "Langkah 1": toggle **"Bebek Masuk Gudang (Beli)"** / **"Bebek Keluar Gudang (Jual)"**
    - "Langkah 2": "Jenis Bebek" (combobox, UC12); "Nama Peternak / Penjual" (in) or "Nama Pembeli" (out); "Tanggal"
-   - "Langkah 3": "Jumlah (Ekor / Pak)", "Berat Total (Kg)", "Harga per 1 Kg (Rp)" → "Total Harga (Rp)" auto; inbound only: "Foto / File Nota (opsional)"
+   - "Langkah 3": "Jumlah (Ekor / Pak)", "Berat Total (Kg)", "Harga per 1 Kg (Rp)" → "Total Harga (Rp)" auto; "Foto / File Nota (opsional)" for both buy and sell
    - Checkbox "Otomatis catat ke Buku Uang Kas" (checked; off path TBD T2)
    - Live stock hint on outbound: "Sisa stok: {57} Kg"; error in red when exceeded (R-S2)
    - Submit: "Simpan Catatan Bebek"

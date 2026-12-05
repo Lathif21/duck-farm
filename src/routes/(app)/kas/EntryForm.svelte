@@ -118,9 +118,7 @@
 			<TotalPreview id="entry-total" {total} />
 		</div>
 	</div>
-	{#if isOut}
-		<ReceiptField id="entry-receipt" receiptEntryId={entry?.hasReceipt ? entry.id : null} />
-	{/if}
+	<ReceiptField id="entry-receipt" receiptEntryId={entry?.hasReceipt ? entry.id : null} />
 
 	<div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
 		<button type="button" class="btn-secondary" onclick={onDone}>Batal</button>

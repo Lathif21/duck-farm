@@ -255,8 +255,8 @@ export async function createManualEntry(
 	input: ManualEntryInput,
 	receipt: ReceiptChange
 ): Promise<string> {
-	// Receipts belong to expenses only (UC09).
-	return withReceipt(direction === 'OUT' ? receipt : undefined, async (stored) => {
+	// Income and expense entries may both have a receipt (UC09).
+	return withReceipt(receipt, async (stored) => {
 		const entry = await db.$transaction(async (tx) => {
 			const categoryId = await resolveCategory(tx, direction, input.categoryId, input.categoryName);
 			return tx.cashEntry.create({
@@ -280,9 +280,7 @@ export async function updateManualEntry(
 	input: ManualEntryInput,
 	receipt: ReceiptChange
 ): Promise<void> {
-	const direction = (await db.cashEntry.findUnique({ where: { id }, select: { direction: true } }))
-		?.direction;
-	await withReceipt(direction === 'OUT' ? receipt : undefined, async (stored) => {
+	await withReceipt(receipt, async (stored) => {
 		const existing = await db.$transaction(async (tx) => {
 			const entry = await findManual(tx, id);
 			const categoryId = await resolveCategory(

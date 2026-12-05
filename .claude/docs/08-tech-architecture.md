@@ -115,7 +115,7 @@ Verify these import paths against the Prisma 7 docs during setup.
 
 Rules: JPG/PNG/WebP/PDF; photos auto-compressed in the browser; max 4 MB; one receipt per entry.
 
-1. Browser: `ReceiptField` accepts `image/*` and `application/pdf`. Images are resized to max 1600px on the long side and re-encoded as JPEG (quality 0,8) with a canvas before upload; this keeps phone photos well under Vercel's 4,5 MB request body limit. PDFs over 4 MB are rejected: "File terlalu besar (maks. 4 MB)."
+1. Browser: `ReceiptField` accepts `image/*` and `application/pdf`. Images are resized to max 1600px on the long side and re-encoded as JPEG (quality 0,8) with a canvas before upload; this keeps phone photos well under Vercel's 4,5 MB request body limit. Phone formats: decoded with `createImageBitmap`, falling back to an `<img>` tag, then to the `heic-to` decoder (lazy-loaded) for HEIC/HEIF that the browser cannot read (e.g. Android Chrome). An empty `file.type` (some Android pickers) falls back to the file extension. iOS Safari converts HEIC to JPEG itself when picking with `accept="image/*"`. Two buttons: "Ambil Foto" (`capture="environment"`, opens the camera) and "Pilih Foto / File". PDFs over 4 MB are rejected: "File terlalu besar (maks. 4 MB)."
 2. The file travels with the form submission. Server validates type/size, then `PutObject` to the private bucket with key `receipts/{yyyy}/{mm}/{uuid}.{ext}`.
 3. Save the key in `receiptPathname` in the same DB transaction as the entry. If the DB write fails, delete the uploaded object.
 4. Replace/remove/delete: delete the old object **after** the DB transaction commits.

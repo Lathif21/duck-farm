@@ -6,7 +6,7 @@ Build Phase 1 first; Phase 2 follows. Phase 2 has open questions (`11`) that mus
 
 - Login (admin accounts only).
 - Summary cards: Saldo Kas, Total Uang Masuk Lain, Total Uang Keluar, Isi Gudang Bebek (shows 0 until Phase 2).
-- **Menu 1 — Buku Uang Kas:** manual income/expense entries, create/edit/delete, categories via "pick or add new" dropdown (separate lists for income and expense, start empty), optional receipt upload on every expense.
+- **Menu 1 — Buku Uang Kas:** manual income/expense entries, create/edit/delete, categories via "pick or add new" dropdown (separate lists for income and expense, start empty), optional receipt upload on every expense and on manual income.
 - **Menu 3 — Daftar Belanja Bangunan:** admin-editable shopping list with work sections, plain-language explanations, record purchase → cash book in one click, buy again with a reminder of the previous purchase, add new items.
 - Initial capital Rp 70.000.000 entry: date, amount and description editable, never deleted (R-C3).
 - PDF report (contents: `08`, PDF report).

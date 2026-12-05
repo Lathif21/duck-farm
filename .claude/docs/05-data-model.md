@@ -7,7 +7,7 @@ Validated against Prisma 7's schema engine (Nov 2026). Prisma 7 moves connection
 - **Money is `Int` rupiah.** Max Rp 2.147.483.647 per row, far above any single transaction here. Sums are computed in SQL (`bigint`), so balances can exceed that.
 - **Weight is `Int` grams** to avoid floating-point drift. 95,5 Kg → `95500`.
 - **Cash entries own the link.** `CashEntry.shoppingPurchaseId` / `duckMovementId` are unique and `onDelete: Cascade`, so a source can never leave an orphan cash row (R-L3). Code still deletes both explicitly inside one transaction.
-- **Receipts sit on `CashEntry`**, because every expense, manual or linked, is a cash row (UC09).
+- **Receipts sit on `CashEntry`**, because every expense (manual or linked) and every manual income is a cash row (UC09).
 - **`nameKey`** (lower-case, trimmed) enforces case-insensitive uniqueness for categories, sections and duck types (R-C5, R-SH7, R-S4).
 - **Item numbers come from a sequence** (`shopping_item_number_seq`), not `max + 1`, so deleting the highest item never frees its number (R-SH2, test in `10`). The seed moves the sequence past the seeded numbers.
 - **`LoginAttempt`** stores failed logins for the rate limit (`08`, Auth); a table because Vercel functions do not share memory.
@@ -94,7 +94,7 @@ model CashEntry {
   unitPrice   Int?          // rupiah
   total       Int           // rupiah, > 0
 
-  receiptPathname String?   // object key in the private receipts bucket (expenses only)
+  receiptPathname String?   // object key in the private receipts bucket (manual income/expense and expense rows)
 
   shoppingPurchaseId String?           @unique
   shoppingPurchase   ShoppingPurchase? @relation(fields: [shoppingPurchaseId], references: [id], onDelete: Cascade)
