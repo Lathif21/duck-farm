@@ -44,6 +44,7 @@
 	}
 
 	const columns: Column[] = [
+		{ key: 'toggle', label: '', sortable: false },
 		{ key: 'date', label: 'Tanggal', sortNames: ['Terlama', 'Terbaru'] },
 		{ key: 'category', label: 'Kelompok Keperluan' },
 		{ key: 'note', label: 'Catatan' },
@@ -142,12 +143,28 @@
 		rowKey={(g) => g.key}
 	>
 		{#snippet row(g)}
-			<tr class="border-t border-line/40">
-				<td colspan="3" class="p-0">{@render groupButton(g, 'px-3 py-2')}</td>
-				<td class="tabular px-3 py-2 text-right font-extrabold whitespace-nowrap text-success">
+			<!-- The chevron button covers keyboard and screen readers; its click bubbles to the row. -->
+			<tr
+				class="cursor-pointer border-t border-line/40 font-extrabold hover:bg-cream/60"
+				onclick={() => toggle(g)}
+			>
+				<td class="w-11">
+					<button
+						type="button"
+						class="flex size-11 cursor-pointer items-center justify-center"
+						aria-expanded={isOpen(g)}
+						aria-label="Rincian {g.label}"
+					>
+						{@render chevron(g)}
+					</button>
+				</td>
+				<td class="px-3 py-2 whitespace-nowrap">{formatDate(g.lastDate)}</td>
+				<td class="px-3 py-2 break-words text-brown">{g.label}</td>
+				<td class="px-3 py-2">{g.rows.length} catatan</td>
+				<td class="tabular px-3 py-2 text-right whitespace-nowrap text-success">
 					{g.direction === 'IN' ? formatSignedRupiah(g.total, 'IN') : ''}
 				</td>
-				<td class="tabular px-3 py-2 text-right font-extrabold whitespace-nowrap text-danger">
+				<td class="tabular px-3 py-2 text-right whitespace-nowrap text-danger">
 					{g.direction === 'OUT' ? formatSignedRupiah(g.total, 'OUT') : ''}
 				</td>
 				<td colspan="3"></td>
@@ -155,8 +172,10 @@
 			{#if isOpen(g)}
 				{#each g.rows as r (r.id)}
 					<tr class="border-t border-cream bg-cream/40 align-top hover:bg-cream">
-						<td class="py-3 pr-3 pl-11 whitespace-nowrap">{formatDate(r.date)}</td>
-						<td colspan="2" class="px-3 py-3 break-words">{r.note}</td>
+						<td></td>
+						<td class="px-3 py-3 whitespace-nowrap">{formatDate(r.date)}</td>
+						<td class="px-3 py-3 break-words">{r.categoryLabel}</td>
+						<td class="px-3 py-3 break-words">{r.note}</td>
 						<td class="tabular px-3 py-3 text-right font-bold whitespace-nowrap text-success">
 							{r.direction === 'IN' ? formatSignedRupiah(r.total, 'IN') : ''}
 						</td>
@@ -172,7 +191,20 @@
 			{/if}
 		{/snippet}
 		{#snippet card(g)}
-			{@render groupButton(g, '')}
+			<button
+				type="button"
+				class="flex min-h-11 w-full cursor-pointer items-center gap-2 text-left"
+				aria-expanded={isOpen(g)}
+				onclick={() => toggle(g)}
+			>
+				{@render chevron(g)}
+				<span class="min-w-0">
+					<span class="block font-extrabold break-words text-brown">{g.label}</span>
+					<span class="block text-sm font-semibold">
+						{g.rows.length} catatan · terakhir {formatDate(g.lastDate)}
+					</span>
+				</span>
+			</button>
 			<p
 				class="tabular mt-1 pl-8 font-display text-2xl font-extrabold {g.direction === 'IN'
 					? 'text-success'
@@ -206,24 +238,11 @@
 	</DataTable>
 </section>
 
-{#snippet groupButton(g: Group, cls: string)}
-	<button
-		type="button"
-		class="flex min-h-11 w-full cursor-pointer items-center gap-2 text-left {cls}"
-		aria-expanded={isOpen(g)}
-		onclick={() => toggle(g)}
-	>
-		<Icon
-			name="chevronRight"
-			class="text-primary-deep transition-transform {isOpen(g) ? 'rotate-90' : ''}"
-		/>
-		<span class="min-w-0">
-			<span class="block font-extrabold break-words text-brown">{g.label}</span>
-			<span class="block text-sm font-semibold">
-				{g.rows.length} catatan · terakhir {formatDate(g.lastDate)}
-			</span>
-		</span>
-	</button>
+{#snippet chevron(g: Group)}
+	<Icon
+		name="chevronRight"
+		class="text-primary-deep transition-transform {isOpen(g) ? 'rotate-90' : ''}"
+	/>
 {/snippet}
 
 {#snippet receipt(r: Row)}

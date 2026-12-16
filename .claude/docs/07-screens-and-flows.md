@@ -36,11 +36,11 @@ Fields "Nama Pengguna", "Kata Sandi"; button "Masuk". Error: "Nama pengguna atau
    - Submit: "Simpan Pemasukan Uang" / "Simpan Pengeluaran Uang"; "Batal"
 3. **"Unduh Laporan PDF"** button (secondary) → dialog with date range + "Unduh".
 4. **History table** (`DataTable`), grouped by Kelompok Keperluan (R-T7):
-   - Group row: chevron, category label, `3 catatan · terakhir 28 Nov 2026`, total under Masuk or Keluar. Tapping it opens or closes its entries.
+   - Group row: chevron in its own narrow first column, then every value under its header: latest date (Tanggal), category label (Kelompok Keperluan), `3 catatan` (Catatan), total (Masuk or Keluar). Clicking the row opens or closes its entries, which use the same columns.
    - Columns: Tanggal · Kelompok Keperluan · Catatan · Masuk · Keluar · Sisa · Nota · Aksi
    - Masuk shown `+ Rp …` green; Keluar `− Rp …` red.
    - Aksi: manual rows "Ubah" / "Hapus"; linked rows "Ubah di Daftar Belanja" / "Ubah di Gudang Bebek" (R-L4); initial capital row: "Ubah" only, opens the "Ubah Modal Awal" form (date, amount, note, "Foto / File Nota (opsional)"); no "Hapus" (R-C3).
-   - Phone: one card per group (chevron + label, total big). Opened, each entry shows date; note (full, wrapped); amount with sign; Sisa; nota icon + actions.
+   - Phone: one card per group (chevron + label, `3 catatan · terakhir 28 Nov 2026`, total big). Opened, each entry shows date; note (full, wrapped); amount with sign; Sisa; nota icon + actions.
    - Empty state: "Belum ada catatan. Tekan Uang Masuk atau Uang Keluar untuk mulai."
 
 ## `/belanja` — Daftar Belanja Bangunan

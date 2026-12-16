@@ -228,8 +228,8 @@
 										type="button"
 										class="inline-flex min-h-11 items-center gap-1 font-extrabold {c.align ===
 										'right'
-											? 'flex-row-reverse'
-											: ''}"
+											? 'flex-row-reverse text-right'
+											: 'text-left'}"
 										onclick={() => sortBy(c.key)}
 									>
 										{c.label}
