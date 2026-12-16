@@ -29,6 +29,8 @@
 		dateFilter?: boolean;
 		search?: boolean;
 		emptyText: string;
+		/** What `total` counts, shown next to the page number. */
+		unit?: string;
 		rowKey: (r: T) => string;
 		row: Snippet<[T]>;
 		card: Snippet<[T]>;
@@ -43,6 +45,7 @@
 		dateFilter = true,
 		search = true,
 		emptyText,
+		unit = 'catatan',
 		rowKey,
 		row,
 		card
@@ -266,7 +269,7 @@
 				<Icon name="chevronLeft" />Sebelumnya
 			</button>
 			<p class="text-center text-sm font-bold">
-				Halaman {currentPage} dari {pages}<br /><span class="font-semibold">{total} catatan</span>
+				Halaman {currentPage} dari {pages}<br /><span class="font-semibold">{total} {unit}</span>
 			</p>
 			<button
 				type="button"

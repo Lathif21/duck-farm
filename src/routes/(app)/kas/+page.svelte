@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
+	import { SvelteSet } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import ConfirmDelete from '#lib/components/ConfirmDelete.svelte';
 	import DataTable, { type Column } from '#lib/components/DataTable.svelte';
 	import Icon from '#lib/components/Icon.svelte';
@@ -12,7 +14,8 @@
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
-	type Row = (typeof data.table.rows)[number];
+	type Group = (typeof data.table.groups)[number];
+	type Row = Group['rows'][number];
 
 	// Form: closed by default so the history stays visible on phones (07).
 	let mode = $state<'IN' | 'OUT' | null>(null);
@@ -28,6 +31,16 @@
 	function close() {
 		mode = null;
 		editing = null;
+	}
+
+	// Groups start closed, but open while searching so the matches are visible (R-T7).
+	// Remembered per search text, so clearing the search brings back what was open before.
+	const toggled = new SvelteSet<string>();
+	const q = $derived(page.url.searchParams.get('q') ?? '');
+	const isOpen = (g: Group) => toggled.has(`${q}|${g.key}`) !== !!q;
+	function toggle(g: Group) {
+		const key = `${q}|${g.key}`;
+		if (!toggled.delete(key)) toggled.add(key);
 	}
 
 	const columns: Column[] = [
@@ -120,50 +133,98 @@
 	<h2 class="pt-2 text-lg font-bold uppercase">Riwayat Uang Kas</h2>
 	<DataTable
 		{columns}
-		rows={data.table.rows}
+		rows={data.table.groups}
 		total={data.table.total}
 		defaultSort="date"
 		defaultDir="desc"
 		emptyText="Belum ada catatan. Tekan Uang Masuk atau Uang Keluar untuk mulai."
-		rowKey={(r) => r.id}
+		unit="kelompok"
+		rowKey={(g) => g.key}
 	>
-		{#snippet row(r)}
-			<tr class="border-t border-cream align-top hover:bg-cream/60">
-				<td class="px-3 py-3 whitespace-nowrap">{formatDate(r.date)}</td>
-				<td class="px-3 py-3 font-bold">{r.categoryLabel}</td>
-				<td class="px-3 py-3 break-words">{r.note}</td>
-				<td class="tabular px-3 py-3 text-right font-bold whitespace-nowrap text-success">
-					{r.direction === 'IN' ? formatSignedRupiah(r.total, 'IN') : ''}
+		{#snippet row(g)}
+			<tr class="border-t border-line/40">
+				<td colspan="3" class="p-0">{@render groupButton(g, 'px-3 py-2')}</td>
+				<td class="tabular px-3 py-2 text-right font-extrabold whitespace-nowrap text-success">
+					{g.direction === 'IN' ? formatSignedRupiah(g.total, 'IN') : ''}
 				</td>
-				<td class="tabular px-3 py-3 text-right font-bold whitespace-nowrap text-danger">
-					{r.direction === 'OUT' ? formatSignedRupiah(r.total, 'OUT') : ''}
+				<td class="tabular px-3 py-2 text-right font-extrabold whitespace-nowrap text-danger">
+					{g.direction === 'OUT' ? formatSignedRupiah(g.total, 'OUT') : ''}
 				</td>
-				<td class="tabular px-3 py-3 text-right whitespace-nowrap">{formatRupiah(r.balance)}</td>
-				<td class="px-3 py-3">{@render receipt(r)}</td>
-				<td class="px-3 py-2">{@render actions(r)}</td>
+				<td colspan="3"></td>
 			</tr>
+			{#if isOpen(g)}
+				{#each g.rows as r (r.id)}
+					<tr class="border-t border-cream bg-cream/40 align-top hover:bg-cream">
+						<td class="py-3 pr-3 pl-11 whitespace-nowrap">{formatDate(r.date)}</td>
+						<td colspan="2" class="px-3 py-3 break-words">{r.note}</td>
+						<td class="tabular px-3 py-3 text-right font-bold whitespace-nowrap text-success">
+							{r.direction === 'IN' ? formatSignedRupiah(r.total, 'IN') : ''}
+						</td>
+						<td class="tabular px-3 py-3 text-right font-bold whitespace-nowrap text-danger">
+							{r.direction === 'OUT' ? formatSignedRupiah(r.total, 'OUT') : ''}
+						</td>
+						<td class="tabular px-3 py-3 text-right whitespace-nowrap">{formatRupiah(r.balance)}</td
+						>
+						<td class="px-3 py-3">{@render receipt(r)}</td>
+						<td class="px-3 py-2">{@render actions(r)}</td>
+					</tr>
+				{/each}
+			{/if}
 		{/snippet}
-		{#snippet card(r)}
-			<div class="flex flex-wrap items-baseline justify-between gap-x-3 text-sm font-bold">
-				<span>{formatDate(r.date)}</span>
-				<span class="text-brown">{r.categoryLabel}</span>
-			</div>
-			<p class="mt-1 break-words">{r.note}</p>
+		{#snippet card(g)}
+			{@render groupButton(g, '')}
 			<p
-				class="tabular mt-2 font-display text-2xl font-extrabold {r.direction === 'IN'
+				class="tabular mt-1 pl-8 font-display text-2xl font-extrabold {g.direction === 'IN'
 					? 'text-success'
 					: 'text-danger'}"
 			>
-				{formatSignedRupiah(r.total, r.direction)}
+				{formatSignedRupiah(g.total, g.direction)}
 			</p>
-			<p class="tabular text-sm font-semibold">Sisa: {formatRupiah(r.balance)}</p>
-			<div class="mt-3 flex flex-wrap items-center gap-2 border-t border-cream pt-3">
-				{@render receipt(r)}
-				<div class="ml-auto">{@render actions(r)}</div>
-			</div>
+			{#if isOpen(g)}
+				<ul class="mt-3">
+					{#each g.rows as r (r.id)}
+						<li class="border-t border-line/40 py-3 last:pb-0">
+							<p class="text-sm font-bold">{formatDate(r.date)}</p>
+							<p class="mt-1 break-words">{r.note}</p>
+							<p
+								class="tabular mt-1 font-display text-xl font-extrabold {r.direction === 'IN'
+									? 'text-success'
+									: 'text-danger'}"
+							>
+								{formatSignedRupiah(r.total, r.direction)}
+							</p>
+							<p class="tabular text-sm font-semibold">Sisa: {formatRupiah(r.balance)}</p>
+							<div class="mt-2 flex flex-wrap items-center gap-2">
+								{@render receipt(r)}
+								<div class="ml-auto">{@render actions(r)}</div>
+							</div>
+						</li>
+					{/each}
+				</ul>
+			{/if}
 		{/snippet}
 	</DataTable>
 </section>
+
+{#snippet groupButton(g: Group, cls: string)}
+	<button
+		type="button"
+		class="flex min-h-11 w-full cursor-pointer items-center gap-2 text-left {cls}"
+		aria-expanded={isOpen(g)}
+		onclick={() => toggle(g)}
+	>
+		<Icon
+			name="chevronRight"
+			class="text-primary-deep transition-transform {isOpen(g) ? 'rotate-90' : ''}"
+		/>
+		<span class="min-w-0">
+			<span class="block font-extrabold break-words text-brown">{g.label}</span>
+			<span class="block text-sm font-semibold">
+				{g.rows.length} catatan · terakhir {formatDate(g.lastDate)}
+			</span>
+		</span>
+	</button>
+{/snippet}
 
 {#snippet receipt(r: Row)}
 	{#if r.hasReceipt}

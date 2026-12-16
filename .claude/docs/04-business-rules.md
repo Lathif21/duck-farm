@@ -50,9 +50,10 @@ Every rule has an ID; reference it in code comments and tests (e.g. `// R-C2`).
 - **R-T1** Search box: case-insensitive "contains" across the table's text columns; debounced 300 ms; server-side.
 - **R-T2** Date range filter: presets "Hari ini", "7 hari", "30 hari", "Bulan ini", plus custom range. Default: all dates.
 - **R-T3** Sort: every column header toggles asc → desc. Default: date desc, then created time desc.
-- **R-T4** Pagination: 20 rows per page.
+- **R-T4** Pagination: 20 rows per page (cash book: 20 groups, R-T7).
 - **R-T5** Filters, sort and page live in the URL query (`?q=&from=&to=&sort=date&dir=desc&page=1`) so reload/back keeps them.
 - **R-T6** Tables without a date (stock per duck type, shopping list items) get search and sort only. The shopping list's purchase history table filters by purchase date.
+- **R-T7** The cash book history is grouped by Kelompok Keperluan (owner decision, 16 Dec 2026): one row per category and direction with its total, number of entries and latest date; a chevron opens its entries. Groups start closed, and open while a search is active. Filters apply to the entries first, so a group's total covers only the matching ones. Groups follow the order of their first entry in the chosen sort; sorting by Masuk/Keluar orders them by group total.
 
 ## Formatting (R-F)
 

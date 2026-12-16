@@ -5,7 +5,7 @@ import {
 	CASH_SORT_KEYS,
 	createManualEntry,
 	deleteManualEntry,
-	listCashEntries,
+	listCashGroups,
 	listCategories,
 	updateInitialCapital,
 	updateManualEntry
@@ -30,7 +30,7 @@ export const load: PageServerLoad = async ({ url }) => {
 		dateFilter: true
 	});
 	const [table, incomeCategories, expenseCategories] = await Promise.all([
-		listCashEntries(query),
+		listCashGroups(query),
 		listCategories('IN'),
 		listCategories('OUT')
 	]);

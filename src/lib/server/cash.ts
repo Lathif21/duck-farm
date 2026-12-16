@@ -4,6 +4,7 @@ import { db, nameKey, type Tx } from './db';
 import { Prisma } from './generated/prisma/client';
 import { UserError } from './errors';
 import { withReceipt, type ReceiptChange } from './blob';
+import { groupCashRows } from './cash-groups';
 import type { TableQuery } from './table-query';
 
 // Cash book (R-C*). Every rupiah is a CashEntry row; balances are always computed (R-C1).
@@ -165,7 +166,8 @@ function rangeWhere(from: string | null, to: string | null): Prisma.Sql[] {
 	return conds;
 }
 
-export async function listCashEntries(t: TableQuery<CashSortKey>) {
+/** History grouped per category (R-T7); a page is 20 groups, each with all its matching rows. */
+export async function listCashGroups(t: TableQuery<CashSortKey>) {
 	const conds = rangeWhere(t.from, t.to);
 	if (t.q) {
 		const like = likePattern(t.q);
@@ -175,13 +177,11 @@ export async function listCashEntries(t: TableQuery<CashSortKey>) {
 	const dir = t.dir === 'asc' ? 'ASC' : 'DESC';
 	const orderBy = Prisma.raw(`${SORT_SQL[t.sort]} ${dir} NULLS LAST, "createdAt" DESC, id DESC`);
 
-	const [rows, [{ count }]] = await Promise.all([
-		db.$queryRaw<
-			RawCashRow[]
-		>`${BASE_CTE} SELECT * FROM base ${where} ORDER BY ${orderBy} LIMIT ${t.take} OFFSET ${t.skip}`,
-		db.$queryRaw<{ count: bigint }[]>`${BASE_CTE} SELECT COUNT(*) AS count FROM base ${where}`
-	]);
-	return { rows: rows.map(toCashRow), total: Number(count) };
+	const rows = await db.$queryRaw<
+		RawCashRow[]
+	>`${BASE_CTE} SELECT * FROM base ${where} ORDER BY ${orderBy}`;
+	const groups = groupCashRows(rows.map(toCashRow), t.sort, t.dir);
+	return { groups: groups.slice(t.skip, t.skip + t.take), total: groups.length };
 }
 
 // ---------------------------------------------------------------------------

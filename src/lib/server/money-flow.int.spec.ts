@@ -7,7 +7,7 @@ import {
 	deleteManualEntry,
 	getReport,
 	getSummary,
-	listCashEntries,
+	listCashGroups,
 	updateInitialCapital,
 	updateManualEntry
 } from './cash';
@@ -264,8 +264,9 @@ describe.skipIf(!run)('money flow against Postgres', () => {
 	it('history shows source labels, source descriptions and a running balance (R-C6, R-L5, P8)', async () => {
 		await createItem(item('Breather Valve'), purchase(200, 450_000), undefined);
 		await db.shoppingItem.updateMany({ data: { name: 'Katup Udara' } }); // rename → old rows follow
-		const { rows, total } = await listCashEntries(query('date'));
+		const { groups, total } = await listCashGroups(query('date'));
 		expect(total).toBe(2);
+		const rows = groups.flatMap((g) => g.rows);
 		const shop = rows.find((r) => r.source === 'SHOPPING')!;
 		expect(shop.categoryLabel).toBe('Belanja Pembangunan');
 		expect(shop.note).toBe('Katup Udara');
