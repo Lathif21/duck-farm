@@ -1,3 +1,4 @@
+import type { RowInput } from 'jspdf-autotable';
 import { formatDate, formatDateTime } from './dates';
 import { formatRupiah } from './money';
 
@@ -27,6 +28,10 @@ export type ReportJson = {
 
 const BROWN: [number, number, number] = [124, 66, 0];
 const CREAM: [number, number, number] = [255, 246, 223];
+const GROUP: [number, number, number] = [245, 245, 245];
+
+/** Header cell above a column of amounts. */
+const rightHead = (content: string) => ({ content, styles: { halign: 'right' as const } });
 
 const rp = (n: number) => (n < 0 ? `- ${formatRupiah(-n)}` : formatRupiah(n));
 
@@ -55,7 +60,7 @@ export async function downloadReportPdf(r: ReportJson): Promise<void> {
 		startY: 41,
 		theme: 'grid',
 		headStyles: head,
-		head: [['Ringkasan', 'Jumlah']],
+		head: [['Ringkasan', rightHead('Jumlah')]],
 		body: [
 			['Sisa uang di awal periode', rp(r.startBalance)],
 			['Total uang masuk', `+ ${formatRupiah(r.totalIn)}`],
@@ -69,14 +74,31 @@ export async function downloadReportPdf(r: ReportJson): Promise<void> {
 		['IN', 'Uang Masuk per Kelompok'],
 		['OUT', 'Uang Keluar per Kelompok']
 	] as const) {
-		const cats = r.categories.filter((c) => c.direction === direction);
+		// Each category total is followed by its entries, oldest first.
+		const body = r.categories
+			.filter((c) => c.direction === direction)
+			.flatMap((c): RowInput[] => {
+				const entries = r.rows.filter(
+					(x) => x.direction === direction && x.categoryLabel === c.label
+				);
+				const styles = { fontStyle: 'bold' as const, fillColor: GROUP };
+				return [
+					[
+						{ content: `${c.label} (${entries.length} catatan)`, colSpan: 2, styles },
+						{ content: formatRupiah(c.total), styles }
+					],
+					...entries.map((x) => [formatDate(x.date), x.note, formatRupiah(x.total)])
+				];
+			});
 		autoTable(doc, {
 			startY: finalY() + 6,
 			theme: 'grid',
 			headStyles: head,
-			head: [[title, 'Total']],
-			body: cats.length ? cats.map((c) => [c.label, formatRupiah(c.total)]) : [['Tidak ada', '-']],
-			columnStyles: { 1: { halign: 'right' } }
+			styles: { fontSize: 9, cellPadding: 1.5 },
+			rowPageBreak: 'avoid',
+			head: [[{ content: title, colSpan: 2 }, rightHead('Jumlah')]],
+			body: body.length ? body : [['', 'Tidak ada', '-']],
+			columnStyles: { 0: { cellWidth: 26 }, 2: { halign: 'right', cellWidth: 36 } }
 		});
 	}
 
@@ -85,7 +107,18 @@ export async function downloadReportPdf(r: ReportJson): Promise<void> {
 		theme: 'striped',
 		headStyles: head,
 		styles: { fontSize: 8, cellPadding: 1.5 },
-		head: [['Tanggal', 'Kelompok', 'Catatan', 'Masuk', 'Keluar', 'Sisa', 'Nota']],
+		rowPageBreak: 'avoid',
+		head: [
+			[
+				'Tanggal',
+				'Kelompok',
+				'Catatan',
+				rightHead('Masuk'),
+				rightHead('Keluar'),
+				rightHead('Sisa'),
+				{ content: 'Nota', styles: { halign: 'center' } }
+			]
+		],
 		body: r.rows.length
 			? r.rows.map((x) => [
 					formatDate(x.date),
@@ -99,9 +132,11 @@ export async function downloadReportPdf(r: ReportJson): Promise<void> {
 			: [['', '', 'Tidak ada catatan di periode ini', '', '', '', '']],
 		columnStyles: {
 			0: { cellWidth: 20 },
-			3: { halign: 'right', textColor: [30, 122, 70] },
-			4: { halign: 'right', textColor: [198, 40, 40] },
-			5: { halign: 'right' },
+			1: { cellWidth: 25 },
+			// Wide enough to keep amounts on one line.
+			3: { halign: 'right', cellWidth: 26, textColor: [30, 122, 70] },
+			4: { halign: 'right', cellWidth: 26, textColor: [198, 40, 40] },
+			5: { halign: 'right', cellWidth: 26 },
 			6: { halign: 'center', cellWidth: 11 }
 		}
 	});

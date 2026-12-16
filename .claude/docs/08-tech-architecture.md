@@ -126,7 +126,7 @@ Rules: JPG/PNG/WebP/PDF; photos auto-compressed in the browser; max 4 MB; one re
 
 `GET /api/report?from=&to=` (auth required) returns JSON; the browser builds the PDF with jsPDF + autoTable and downloads `Laporan-Kas-{from}-{to}.pdf`.
 
-**"Laporan Buku Uang Kas"** for a chosen date range: header (app name, period, printed date/time, printed by); summary (balance at start of period, total income, total expense, balance at end); totals per category for income and for expense (linked rows grouped by their source label); detail table (date, category, note, income, expense, running balance); receipt column "Ada/–". A4 portrait, Indonesian formatting. Phase 2 adds a warehouse section (stock per duck type, movements in the period).
+**"Laporan Buku Uang Kas"** for a chosen date range: header (app name, period, printed date/time, printed by); summary (balance at start of period, total income, total expense, balance at end); per category for income and for expense: the category total followed by each of its entries (date, note, amount; owner decision, 16 Dec 2026; linked rows grouped by their source label); detail table (date, category, note, income, expense, running balance); receipt column "Ada/–". A4 portrait, Indonesian formatting. Phase 2 adds a warehouse section (stock per duck type, movements in the period).
 
 ## Dates & time
 
