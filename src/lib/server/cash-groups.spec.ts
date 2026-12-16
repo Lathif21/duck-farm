@@ -48,6 +48,20 @@ describe('groupCashRows (R-T7)', () => {
 		expect(groups.find((g) => g.label === 'Beli Material')?.lastDate).toBe('2026-12-02');
 	});
 
+	it('orders by the latest date shown on the group, also oldest first', () => {
+		// Beli Material has the oldest entry but also the newest one.
+		const asc = [
+			row('m1', '2026-11-06', 'Beli Material', 5_000_000),
+			row('b1', '2026-11-12', 'Beli Batako', 380_000),
+			row('p1', '2026-11-28', 'Pekerja', 700_000),
+			row('m2', '2026-12-02', 'Beli Material', 8_925_000)
+		];
+		const dates = (rows: CashRow[], dir: 'asc' | 'desc') =>
+			groupCashRows(rows, 'date', dir).map((g) => g.lastDate);
+		expect(dates(asc, 'asc')).toEqual(['2026-11-12', '2026-11-28', '2026-12-02']);
+		expect(dates([...asc].reverse(), 'desc')).toEqual(['2026-12-02', '2026-11-28', '2026-11-12']);
+	});
+
 	it('keeps income and expense apart when they share a category name', () => {
 		const groups = groupCashRows(
 			[

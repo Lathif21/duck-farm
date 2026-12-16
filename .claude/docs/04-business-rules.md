@@ -53,7 +53,7 @@ Every rule has an ID; reference it in code comments and tests (e.g. `// R-C2`).
 - **R-T4** Pagination: 20 rows per page (cash book: 20 groups, R-T7).
 - **R-T5** Filters, sort and page live in the URL query (`?q=&from=&to=&sort=date&dir=desc&page=1`) so reload/back keeps them.
 - **R-T6** Tables without a date (stock per duck type, shopping list items) get search and sort only. The shopping list's purchase history table filters by purchase date.
-- **R-T7** The cash book history is grouped by Kelompok Keperluan (owner decision, 16 Dec 2026): one row per category and direction with its total, number of entries and latest date; a chevron opens its entries. Groups start closed, and open while a search is active. Filters apply to the entries first, so a group's total covers only the matching ones. Groups follow the order of their first entry in the chosen sort; sorting by Masuk/Keluar orders them by group total.
+- **R-T7** The cash book history is grouped by Kelompok Keperluan (owner decision, 16 Dec 2026): one row per category and direction with its total, number of entries and latest date; a chevron opens its entries. Groups start closed, and open while a search is active. Filters apply to the entries first, so a group's total covers only the matching ones. Sorting by Tanggal orders groups by their latest date, and by Masuk/Keluar by their total (the values shown on the group row); other columns follow each group's first entry in that sort.
 
 ## Formatting (R-F)
 

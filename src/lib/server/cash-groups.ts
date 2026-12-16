@@ -14,8 +14,8 @@ export type CashGroup = {
 
 /**
  * Groups already-sorted rows by direction + label, the same way the PDF report totals them.
- * Groups keep the order of their first row, except Masuk/Keluar: those columns show the group
- * total, so the groups are ordered by it.
+ * Groups are ordered by what their own row shows: the latest date for Tanggal, the total for
+ * Masuk/Keluar. Other columns keep the order of each group's first row.
  */
 export function groupCashRows(rows: CashRow[], sort: CashSortKey, dir: SortDir): CashGroup[] {
 	const groups = new Map<string, CashGroup>();
@@ -39,9 +39,10 @@ export function groupCashRows(rows: CashRow[], sort: CashSortKey, dir: SortDir):
 	}
 
 	const list = [...groups.values()];
+	const sign = dir === 'asc' ? 1 : -1;
+	if (sort === 'date') return list.sort((a, b) => sign * a.lastDate.localeCompare(b.lastDate));
 	if (sort !== 'in' && sort !== 'out') return list;
 	const shown = sort === 'in' ? 'IN' : 'OUT';
-	const sign = dir === 'asc' ? 1 : -1;
 	return list.sort((a, b) => {
 		// Groups with nothing in the sorted column go last, as NULLS LAST does for rows.
 		if (a.direction !== b.direction) return a.direction === shown ? -1 : 1;
